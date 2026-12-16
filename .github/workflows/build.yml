@@ -1,3 +1,5 @@
+
+
 name: Build Bangladesh Bus Simulator
 
 on:
@@ -19,6 +21,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
       - name: Extract source ZIP
         run: |
           mkdir source
@@ -30,8 +35,8 @@ jobs:
           PKG=$(find source -name package.json | head -n 1)
           DIR=$(dirname "$PKG")
           cd "$DIR"
-          npm install
-          npm run build
+          bun install --frozen-lockfile
+          bun run build
           cd "$GITHUB_WORKSPACE"
           DIST=$(find source -type d -name dist | head -n 1)
           if [ -z "$DIST" ]; then
