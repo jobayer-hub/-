@@ -1,0 +1,48 @@
+name: Build Bangladesh Bus Simulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract source ZIP
+        run: |
+          mkdir source
+          ZIP=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
+          unzip -q "$ZIP" -d source
+
+      - name: Install dependencies and build
+        run: |
+          PKG=$(find source -name package.json | head -n 1)
+          DIR=$(dirname "$PKG")
+          cd "$DIR"
+          npm install
+          npm run build
+          cd "$GITHUB_WORKSPACE"
+          DIST=$(find source -type d -name dist | head -n 1)
+          if [ -z "$DIST" ]; then
+            echo "Build output dist folder not found"
+            exit 1
+          fi
+          cd "$DIST"
+          zip -qr "$GITHUB_WORKSPACE/dist.zip" .
+
+      - name: Upload build ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bangladesh-Bus-Simulator-dist
+          path: dist.zip
